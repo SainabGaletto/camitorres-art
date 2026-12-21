@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Date lock: the site stays hidden until 24 Dec 2026, 00:00 Toronto time. Add ?preview to the URL to see it before then. */
+(function(){
+  var OPEN=Date.parse("2026-12-24T00:00:00-05:00");
+  if(Date.now()<OPEN && !/[?&]preview\b/.test(location.search)){
+    document.documentElement.classList.add("locked");
+    document.title="Coming soon";
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Camila Torres · Visual artist &amp; graphic designer</title>
 <meta name="description" content="Chilean visual artist and graphic designer in Kitchener-Waterloo, Ontario. Illustration, posters, public art, portraits, patterns and community workshops.">
@@ -250,6 +260,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
 html.gifting body{overflow:hidden}
 html.gifting .ltr,html.gifting .tagline,html.gifting .brush path,html.gifting .hero .blob,html.gifting .hero .flower{animation-play-state:paused}
 
+/* date lock placeholder */
+#soon{display:none}
+html.locked body{overflow:hidden}
+html.locked body>*:not(#soon){display:none!important}
+html.locked #soon{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:2rem 1.25rem;text-align:center}
+#soon svg{width:64px;height:64px;color:var(--pink);margin:0 auto 1.2rem;animation:spin 18s linear infinite}
+#soon p{margin:0;font:700 clamp(1.8rem,6vw,2.6rem)/1.1 var(--hand)}
+#soon small{display:block;margin-top:.6rem;color:var(--muted);font-size:.95rem}
+
 /* one load moment */
 @media (prefers-reduced-motion:no-preference){
   .hero .blob,.hero .flower{animation:pop .9s cubic-bezier(.2,1.4,.4,1) both,drift 13s 1s ease-in-out infinite alternate}
@@ -300,6 +319,8 @@ html.gifting .ltr,html.gifting .tagline,html.gifting .brush path,html.gifting .h
     <button class="btn btn-sun gc-go" type="button">Abrir mi web</button>
   </div>
 </div>
+
+<div id="soon" aria-live="polite"><div><svg aria-hidden="true"><use href="#fl"/></svg><p>Something colourful is on its way</p><small>Coming soon</small></div></div>
 
 <header class="top">
   <div class="wrap">
@@ -512,7 +533,7 @@ html.gifting .ltr,html.gifting .tagline,html.gifting .brush path,html.gifting .h
 
 <script>
 const GIFT = location.hash === "#regalo";
-if (GIFT) document.documentElement.classList.add("gifting");
+if (GIFT && !document.documentElement.classList.contains("locked")) document.documentElement.classList.add("gifting");
 const WORKS = [
   ["img/turn-on-your-mind.jpg","Turn On Your Mind","illus"],
   ["img/floral-pattern.jpg","Floral pattern","pattern"],
@@ -705,7 +726,7 @@ setLang(saved||(T[nav]?nav:"en"));
 
 // christmas gift intro
 (function(){
-  if(!GIFT) return;
+  if(!GIFT || document.documentElement.classList.contains("locked")) return;
   setLang("es");
   const g=document.getElementById("gift"), box=g.querySelector(".gbox"), stage=g.querySelector(".gift-stage"),
         card=g.querySelector(".gift-card"), cv=g.querySelector(".gift-fx"), ctx=cv.getContext("2d");
